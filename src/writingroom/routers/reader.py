@@ -41,6 +41,12 @@ def _get_latest_draft(db: Session, project_id: uuid.UUID) -> Draft:
     return draft
 
 
+def _get_renderable_scenes(draft: Draft) -> list[dict]:
+    if draft.diff_from_prev and isinstance(draft.diff_from_prev.get("scenes"), list):
+        return draft.diff_from_prev["scenes"]
+    return draft.parsed_content.get("scenes", [])
+
+
 def _validate_invite(db: Session, raw_token: str) -> ProducerInvite:
     token_hash = hash_invite_token(raw_token)
     invite = db.query(ProducerInvite).filter(ProducerInvite.token_hash == token_hash).first()
@@ -80,7 +86,7 @@ def read_public_teaser(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
 
     draft = _get_latest_draft(db, project.id)
-    all_scenes = draft.parsed_content.get("scenes", [])
+    all_scenes = _get_renderable_scenes(draft)
     teaser_scenes = all_scenes[: project.teaser_scene_count]
 
     return ReaderScriptResponse(
@@ -133,7 +139,7 @@ def read_via_invite(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
 
     draft = _get_latest_draft(db, project.id)
-    all_scenes = draft.parsed_content.get("scenes", [])
+    all_scenes = _get_renderable_scenes(draft)
 
     # Record initial/refresh read event
     event = (
@@ -236,7 +242,7 @@ def read_as_subscriber(
 
     _sub, tier = sub_row
     draft = _get_latest_draft(db, project.id)
-    all_scenes = draft.parsed_content.get("scenes", [])
+    all_scenes = _get_renderable_scenes(draft)
     permitted_scenes = all_scenes[: tier.scene_limit] if tier.scene_limit is not None else all_scenes
 
     display_name = current_user.profile.display_name if current_user.profile else current_user.email

@@ -19,6 +19,7 @@
     <nav class="nav-tabs" aria-label="Workspace mode">
       <button type="button" class="tab-btn active" data-tab="reader">Screenplay Reader</button>
       <button type="button" class="tab-btn" data-tab="studio">Writer Studio</button>
+      <button type="button" class="tab-btn" data-tab="community">Community &amp; Tiers</button>
     </nav>
   </header>
 
@@ -55,7 +56,7 @@
       </article>
     </section>
 
-    <!-- Studio Panel -->
+    <!-- Writer Studio Panel -->
     <section id="tab-studio" class="tab-panel hidden">
       <div class="grid-two">
         <div class="card">
@@ -65,9 +66,14 @@
             <input id="auth-password" type="password" placeholder="Password (8+ chars)" required>
             <input id="auth-name" type="text" placeholder="Display Name (for register)">
             <input id="auth-handle" type="text" placeholder="Handle (for register)">
+            <select id="auth-role" aria-label="Account role">
+              <option value="writer">Writer</option>
+              <option value="follower">Follower</option>
+              <option value="producer">Producer</option>
+            </select>
             <div class="btn-row">
               <button type="submit" class="primary">Login</button>
-              <button type="button" id="register-writer-btn">Register as Writer</button>
+              <button type="button" id="register-btn">Register</button>
             </div>
           </form>
           <p id="auth-status" class="status-msg" role="status"></p>
@@ -88,6 +94,84 @@
             <button type="submit" class="primary">Upload Draft Snapshot</button>
           </form>
           <p id="studio-status" class="status-msg" role="status"></p>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <div class="row-between">
+            <h2>My Projects</h2>
+            <button type="button" id="refresh-projects-btn">Refresh</button>
+          </div>
+          <ul id="projects-list" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Producer Magic Links &amp; Telemetry</h2>
+          <form id="invite-form" class="stack">
+            <input id="invite-project-id" type="text" placeholder="Project UUID" required>
+            <input id="invite-email" type="email" placeholder="Producer Email" required>
+            <input id="invite-name" type="text" placeholder="Producer Name" required>
+            <label class="inline-check">
+              <input id="invite-nda" type="checkbox" checked> Require Clickwrap NDA
+            </label>
+            <button type="submit" class="primary">Generate Magic Link</button>
+          </form>
+          <p id="invite-status" class="status-msg" role="status"></p>
+          <div class="btn-row top-gap">
+            <button type="button" id="load-invites-btn">Load Invites</button>
+            <button type="button" id="load-telemetry-btn">Load Telemetry</button>
+          </div>
+          <ul id="invites-list" class="item-list"></ul>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h2>Create Subscription Tier</h2>
+          <form id="tier-form" class="stack">
+            <input id="tier-name" type="text" placeholder="Tier Name (e.g. Table Read)" required>
+            <input id="tier-price" type="number" min="100" value="900" placeholder="Price in cents (e.g. 900)" required>
+            <input id="tier-scene-limit" type="number" min="1" placeholder="Scene limit (blank = full script)">
+            <input id="tier-desc" type="text" placeholder="Description">
+            <button type="submit" class="primary">Create Tier</button>
+          </form>
+          <p id="tier-status" class="status-msg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <h2>Post Dev Log Update</h2>
+          <form id="devlog-form" class="stack">
+            <input id="devlog-project-id" type="text" placeholder="Project UUID" required>
+            <input id="devlog-title" type="text" placeholder="Update Title" required>
+            <input id="devlog-body" type="text" placeholder="What changed in this WIP..." required>
+            <button type="submit" class="primary">Publish Dev Log</button>
+          </form>
+          <p id="devlog-status" class="status-msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community & Tiers Panel -->
+    <section id="tab-community" class="tab-panel hidden">
+      <div class="grid-two">
+        <div class="card">
+          <h2>Discover a Writer</h2>
+          <form id="discover-form" class="form-row">
+            <input id="discover-handle" type="text" placeholder="Writer handle" required>
+            <button type="submit" class="primary">Load Profile &amp; Tiers</button>
+          </form>
+          <div id="writer-card" class="top-gap"></div>
+          <ul id="tiers-list" class="item-list"></ul>
+          <p id="community-status" class="status-msg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h2>My Notifications</h2>
+            <button type="button" id="load-notifications-btn">Refresh</button>
+          </div>
+          <ul id="notifications-list" class="item-list"></ul>
         </div>
       </div>
     </section>
