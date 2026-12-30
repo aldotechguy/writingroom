@@ -1,0 +1,9 @@
+name = "writingroom-api"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+# Cloudflare Container configuration for the Python FastAPI backend
+[[containers]]
+class_name = "WritingRoomContainer"
+image = "./Dockerfile"
+max_instances = 5
