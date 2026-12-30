@@ -164,3 +164,58 @@ class TelemetryEventResponse(BaseModel):
     max_scene_reached: int
     duration_seconds: int
     last_read_at: datetime
+
+
+class TierCreateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    price_cents: int = Field(ge=100, le=100000)
+    scene_limit: int | None = Field(default=None, ge=1)
+    description: str | None = Field(default=None, max_length=500)
+
+
+class TierResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    writer_id: uuid.UUID
+    name: str
+    price_cents: int
+    scene_limit: int | None = None
+    description: str | None = None
+    created_at: datetime
+
+
+class CheckoutRequest(BaseModel):
+    tier_id: uuid.UUID
+
+
+class CheckoutResponse(BaseModel):
+    subscription_id: uuid.UUID
+    status: str
+    checkout_url: str
+
+
+class DevLogCreateRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    body: str = Field(min_length=1, max_length=4000)
+
+
+class DevLogResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    writer_id: uuid.UUID
+    title: str
+    body: str
+    created_at: datetime
+
+
+class NotificationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    message: str
+    is_read: bool
+    created_at: datetime

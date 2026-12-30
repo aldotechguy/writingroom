@@ -6,7 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from writingroom.db import Base, engine, get_db
-from writingroom.routers import auth, invites, profiles, projects, reader
+from writingroom.routers import auth, community, invites, profiles, projects, reader, subscriptions
 
 
 @asynccontextmanager
@@ -22,6 +22,8 @@ app.include_router(profiles.router)
 app.include_router(projects.router)
 app.include_router(invites.router)
 app.include_router(reader.router)
+app.include_router(subscriptions.router)
+app.include_router(community.router)
 
 
 @app.get("/health")

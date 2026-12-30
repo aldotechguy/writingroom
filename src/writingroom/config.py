@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     jwt_secret: str
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
+    stripe_webhook_secret: str = "whsec_test_local_secret"
 
 
 settings = Settings()
