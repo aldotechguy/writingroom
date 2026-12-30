@@ -7,7 +7,16 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from writingroom.db import get_db
-from writingroom.models import Draft, ProducerInvite, Project, ReadEvent
+from writingroom.deps import get_current_user
+from writingroom.models import (
+    Draft,
+    ProducerInvite,
+    Project,
+    ReadEvent,
+    Subscription,
+    SubscriptionTier,
+    User,
+)
 from writingroom.routers.invites import hash_invite_token
 from writingroom.schemas import (
     AcceptNdaRequest,
@@ -196,3 +205,49 @@ def log_invite_telemetry(
     db.add(event)
     db.commit()
     return {"status": "recorded"}
+
+
+@router.get("/subscribed/{project_id}", response_model=ReaderScriptResponse)
+def read_as_subscriber(
+    project_id: uuid.UUID,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> ReaderScriptResponse:
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+
+    sub_row = (
+        db.query(Subscription, SubscriptionTier)
+        .join(SubscriptionTier, Subscription.tier_id == SubscriptionTier.id)
+        .filter(
+            Subscription.follower_id == current_user.id,
+            Subscription.writer_id == project.writer_id,
+            Subscription.status == "active",
+        )
+        .order_by(SubscriptionTier.price_cents.desc())
+        .first()
+    )
+    if sub_row is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Active subscription required",
+        )
+
+    _sub, tier = sub_row
+    draft = _get_latest_draft(db, project.id)
+    all_scenes = draft.parsed_content.get("scenes", [])
+    permitted_scenes = all_scenes[: tier.scene_limit] if tier.scene_limit is not None else all_scenes
+
+    display_name = current_user.profile.display_name if current_user.profile else current_user.email
+    return ReaderScriptResponse(
+        project_id=project.id,
+        project_title=project.title,
+        draft_id=draft.id,
+        version_number=draft.version_number,
+        version_label=draft.version_label,
+        is_teaser=tier.scene_limit is not None and tier.scene_limit < len(all_scenes),
+        total_scenes=len(all_scenes),
+        scenes=permitted_scenes,
+        watermark=_build_watermark(display_name, current_user.email),
+    )
