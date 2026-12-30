@@ -6,7 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from writingroom.db import Base, engine, get_db
-from writingroom.routers import auth, profiles, projects
+from writingroom.routers import auth, invites, profiles, projects, reader
 
 
 @asynccontextmanager
@@ -20,6 +20,8 @@ app = FastAPI(title="WritingRoom API", version="0.1.0", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(profiles.router)
 app.include_router(projects.router)
+app.include_router(invites.router)
+app.include_router(reader.router)
 
 
 @app.get("/health")
