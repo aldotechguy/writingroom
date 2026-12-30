@@ -18,7 +18,18 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    import asyncio
+
+    from sqlalchemy.exc import OperationalError
+
+    for attempt in range(3):
+        try:
+            Base.metadata.create_all(bind=engine)
+            break
+        except OperationalError:
+            if attempt == 2:
+                raise
+            await asyncio.sleep(1.0)
     yield
 
 
