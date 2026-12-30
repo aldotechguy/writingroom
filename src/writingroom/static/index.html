@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>WritingRoom — Secure Screenplay Studio &amp; Reader</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">WR</span>
+      <div>
+        <h1>WritingRoom</h1>
+        <p class="subtitle">Secure Works-in-Progress for Screenwriters, Followers &amp; Producers</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Workspace mode">
+      <button type="button" class="tab-btn active" data-tab="reader">Screenplay Reader</button>
+      <button type="button" class="tab-btn" data-tab="studio">Writer Studio</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Reader Panel -->
+    <section id="tab-reader" class="tab-panel active">
+      <div class="card controls-card">
+        <h2>Open a Screenplay</h2>
+        <div class="form-row">
+          <label>
+            Access Mode
+            <select id="reader-mode">
+              <option value="invite">Producer Magic Link Token</option>
+              <option value="public">Public Teaser (Project ID)</option>
+              <option value="subscribed">Subscriber WIP (Project ID + Login)</option>
+            </select>
+          </label>
+          <label>
+            Token or Project ID
+            <input id="reader-key" type="text" placeholder="Paste invite token or project UUID">
+          </label>
+          <button type="button" id="load-script-btn" class="primary">Open Script</button>
+        </div>
+        <p id="reader-status" class="status-msg" role="status"></p>
+      </div>
+
+      <article id="script-viewport" class="script-page hidden" aria-label="Protected screenplay reader">
+        <div id="watermark-layer" class="watermark-overlay" aria-hidden="true"></div>
+        <header class="script-meta">
+          <h2 id="script-title"></h2>
+          <span id="script-version" class="badge"></span>
+        </header>
+        <div id="script-body" class="script-body"></div>
+      </article>
+    </section>
+
+    <!-- Studio Panel -->
+    <section id="tab-studio" class="tab-panel hidden">
+      <div class="grid-two">
+        <div class="card">
+          <h2>Account</h2>
+          <form id="auth-form" class="stack">
+            <input id="auth-email" type="email" placeholder="Email" required>
+            <input id="auth-password" type="password" placeholder="Password (8+ chars)" required>
+            <input id="auth-name" type="text" placeholder="Display Name (for register)">
+            <input id="auth-handle" type="text" placeholder="Handle (for register)">
+            <div class="btn-row">
+              <button type="submit" class="primary">Login</button>
+              <button type="button" id="register-writer-btn">Register as Writer</button>
+            </div>
+          </form>
+          <p id="auth-status" class="status-msg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <h2>Create Project &amp; Upload Draft</h2>
+          <form id="project-form" class="stack">
+            <input id="proj-title" type="text" placeholder="Project Title" required>
+            <input id="proj-logline" type="text" placeholder="Logline" required>
+            <input id="proj-genre" type="text" placeholder="Genre (e.g. Sci-Fi)" required>
+            <button type="submit" class="primary">Create Project</button>
+          </form>
+          <form id="draft-form" class="stack top-gap">
+            <input id="draft-project-id" type="text" placeholder="Project UUID" required>
+            <input id="draft-version" type="text" placeholder="Version Label (e.g. v0.2)" required>
+            <input id="draft-file" type="file" accept=".fountain,.fdx,.txt" required>
+            <button type="submit" class="primary">Upload Draft Snapshot</button>
+          </form>
+          <p id="studio-status" class="status-msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Modal Dialog for Clickwrap NDA -->
+  <dialog id="nda-dialog" aria-labelledby="nda-title">
+    <h1 id="nda-title">Confidentiality &amp; Non-Disclosure Agreement</h1>
+    <p>
+      This work-in-progress screenplay is confidential intellectual property. By proceeding,
+      you agree not to copy, distribute, or share its contents, and acknowledge that your
+      reading session is forensically watermarked and logged.
+    </p>
+    <form id="nda-form" method="dialog" class="stack">
+      <label>
+        Full Legal Name
+        <input id="nda-signer" type="text" required autofocus placeholder="Your full name">
+      </label>
+      <div class="btn-row">
+        <button type="button" id="nda-cancel-btn">Cancel</button>
+        <button type="submit" class="primary">I Agree &amp; Open Script</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

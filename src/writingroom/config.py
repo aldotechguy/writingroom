@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
     stripe_webhook_secret: str = "whsec_test_local_secret"
+    cors_origins: list[str] = ["http://localhost:3000", "http://localhost:8080"]
 
 
 settings = Settings()
