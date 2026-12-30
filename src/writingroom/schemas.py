@@ -85,3 +85,82 @@ class DraftDiffResponse(BaseModel):
     version_label: str
     summary: dict[str, int]
     scenes: list[dict[str, Any]]
+
+
+class InviteCreateRequest(BaseModel):
+    recipient_email: EmailStr
+    recipient_name: str = Field(min_length=1, max_length=120)
+    expires_in_hours: int = Field(default=72, ge=1, le=720)
+    require_nda: bool = True
+
+
+class InviteCreateResponse(BaseModel):
+    id: uuid.UUID
+    project_id: uuid.UUID
+    recipient_email: EmailStr
+    recipient_name: str
+    token: str
+    expires_at: datetime
+    require_nda: bool
+    is_revoked: bool
+    created_at: datetime
+
+
+class InviteSummaryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    recipient_email: EmailStr
+    recipient_name: str
+    expires_at: datetime
+    require_nda: bool
+    nda_accepted_at: datetime | None = None
+    is_revoked: bool
+    created_at: datetime
+
+
+class AcceptNdaRequest(BaseModel):
+    accepted: bool
+    signer_name: str = Field(min_length=1, max_length=120)
+
+
+class AcceptNdaResponse(BaseModel):
+    nda_accepted: bool
+    nda_accepted_at: datetime
+
+
+class WatermarkInfo(BaseModel):
+    viewer_label: str
+    viewer_email: str | None = None
+    timestamp: datetime
+    watermark_text: str
+    fingerprint_id: str
+
+
+class ReaderScriptResponse(BaseModel):
+    project_id: uuid.UUID
+    project_title: str
+    draft_id: uuid.UUID
+    version_number: int
+    version_label: str
+    is_teaser: bool
+    total_scenes: int
+    scenes: list[dict[str, Any]]
+    watermark: WatermarkInfo
+
+
+class TelemetryLogRequest(BaseModel):
+    max_scene_reached: int = Field(ge=1)
+    duration_seconds: int = Field(ge=0)
+
+
+class TelemetryEventResponse(BaseModel):
+    id: uuid.UUID
+    draft_id: uuid.UUID
+    invite_id: uuid.UUID | None = None
+    recipient_email: str | None = None
+    recipient_name: str | None = None
+    max_scene_reached: int
+    duration_seconds: int
+    last_read_at: datetime
